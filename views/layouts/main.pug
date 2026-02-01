@@ -1,0 +1,11 @@
+doctype html
+html(lang="en")
+  head
+    title #{title}
+    link(rel="stylesheet" href="/css/global.css")
+    // Додай інші CSS модулі: link(rel="stylesheet" href="/css/header.module.css")
+    script(src="https://unpkg.com/htmx.org@1.9.6")
+    script(defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js")
+  body(x-data="{ theme: localStorage.getItem('theme') || 'light' }" @load.window="document.documentElement.setAttribute('data-theme', theme)")
+    include ../partials/header
+    block content
