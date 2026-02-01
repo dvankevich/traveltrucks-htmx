@@ -1,0 +1,36 @@
+.article.card
+  .image-wrapper
+    if camper.gallery && camper.gallery.length > 0
+      img(src=camper.gallery[0].thumb alt=camper.name)
+    else
+      img(src="/images/placeholder.jpg" alt="No image available")
+
+  .content
+    .header
+      h2.title= camper.name
+
+      .price-wrapper
+        span.price €#{camper.price.toFixed(2)}
+
+        button.favorite-btn(
+          hx-post="/favorites/toggle"
+          hx-vals=`{"id": "${camper.id}"}`
+          hx-swap="outerHTML"
+          hx-target="this"  
+        )
+          //- Тимчасово закоментовано, доки не реалізовано isFavorite на сервері
+          //- if isFavorite
+          //-   svg.heart-fill
+          //- else
+          //-   svg.heart
+          span Додати в обране  // ← тимчасовий плейсхолдер
+
+    p.description= camper.description
+
+    .categories
+      // Тут будуть бейджи з особливостями
+      // Приклад:
+      //- each feature in features
+      //-   .badge= feature
+
+    a.show-more-btn(href=`/catalog/${camper.id}`) Show more

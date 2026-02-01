@@ -1,0 +1,10 @@
+extends layouts/main
+
+block content
+  .container.grid
+    aside.sidebar
+      include partials/filter-sidebar
+
+    section.catalogSection
+      #vehicle-list
+        include partials/vehicle-list

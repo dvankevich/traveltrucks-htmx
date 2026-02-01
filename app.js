@@ -1,86 +1,145 @@
+// app.js
 const express = require("express");
-//const session = require("express-session");
-const axios = require("axios");
+const session = require("express-session");
 const path = require("path");
+const axios = require("axios");
 
 const app = express();
+const PORT = 3000;
 
 // Налаштування Pug
 app.set("view engine", "pug");
 app.set("views", path.join(__dirname, "views"));
 
-// Статичні файли (CSS, images, JS)
+// Статичні файли (css, fonts, images тощо)
 app.use(express.static(path.join(__dirname, "public")));
 
-// Парсинг форм (для фільтрів, бронювання)
+// Парсинг форм і JSON
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Сесії для фаворитів
-// app.use(
-//     session({
-//         secret: "your-secret-key", // Зміні на щось унікальне
-//         resave: false,
-//         saveUninitialized: true,
-//     }),
-// );
+// Сесії (для фаворитів, теми тощо в майбутньому)
+app.use(
+    session({
+        secret: "your-secret-key-change-this-in-production",
+        resave: false,
+        saveUninitialized: true,
+        cookie: { secure: false }, // secure: true тільки якщо HTTPS
+    }),
+);
 
+// Базовий URL MockAPI
 axios.defaults.baseURL = "https://66b1f8e71ca8ad33d4f5f63e.mockapi.io";
 
-// Роути
-app.get("/", (req, res) => {
-    res.render("home", { title: "TravelTrucks" });
+// Middleware: визначаємо, чи це HTMX-запит
+app.use((req, res, next) => {
+    req.isHtmx = req.headers["hx-request"] === "true";
+    next();
 });
 
+// Головна сторінка
+app.get("/", (req, res) => {
+    const viewData = {
+        title: "TravelTrucks",
+        currentPath: req.path,
+    };
+
+    if (req.isHtmx) {
+        // HTMX → тільки вміст сторінки, без хедера
+        res.render("home-content", viewData); // ← новий partial
+    } else {
+        // Повне завантаження → з layout і хедером
+        res.render("home", viewData);
+    }
+});
+
+// Каталог (повний рендер або фрагмент для HTMX)
 app.get("/catalog", async (req, res) => {
     try {
         const filters = req.query;
-        const { data } = await axios.get("/campers", { params: filters });
-        res.render("catalog", {
-            campers: data.items || [],
+        const response = await axios.get("/campers", { params: filters });
+        const campers = response.data.items || response.data || [];
+
+        const viewData = {
+            campers,
             filters,
             title: "Catalog",
-        });
-    } catch (err) {
-        res.render("catalog", { campers: [], filters: {}, title: "Catalog" });
+            currentPath: req.path,
+        };
+
+        if (req.isHtmx) {
+            // HTMX → повертаємо тільки вміст списку (без layout)
+            res.render("partials/vehicle-list", viewData);
+        } else {
+            // Повна сторінка
+            res.render("catalog", viewData);
+        }
+    } catch (error) {
+        console.error("Помилка завантаження кемперів:", error.message);
+        const viewData = {
+            campers: [],
+            filters: {},
+            title: "Catalog",
+            currentPath: req.path,
+        };
+
+        if (req.isHtmx) {
+            res.render("partials/vehicle-list", viewData);
+        } else {
+            res.render("catalog", viewData);
+        }
     }
 });
 
-app.post("/catalog", async (req, res) => {
-    // Для HTMX: Оновлення списку після фільтрів
-    const filters = req.body;
-    const { data } = await axios.get("/campers", { params: filters });
-    res.render("partials/vehicle-list", { campers: data.items || [] });
-});
-
+// Детальна сторінка кемпера
 app.get("/catalog/:id", async (req, res) => {
     try {
-        const { data } = await axios.get(`/campers/${req.params.id}`);
-        res.render("camper-details", { camper: data, title: data.name });
-    } catch (err) {
-        res.render("error", { message: "Camper not found" });
+        const response = await axios.get(`/campers/${req.params.id}`);
+        const camper = response.data;
+
+        res.render("camper-details", {
+            camper,
+            title: camper.name || "Camper Details",
+            currentPath: req.path,
+        });
+    } catch (error) {
+        console.error("Помилка завантаження кемпера:", error.message);
+        res.status(404).render("error", {
+            message: "Кемпер не знайдено",
+            title: "Помилка",
+        });
     }
 });
 
+// Сторінка обраного (поки заглушка)
 app.get("/favorites", (req, res) => {
-    const favorites = req.session.favorites || [];
-    // Тут потрібно fetch кемперів по ID з favorites (з MockAPI)
-    // Для простоти: res.render('favorites', { favorites, title: 'Favorites' });
-});
+    const favorites = req.session.favorites || []; // або fetch повних даних за ID
 
-app.post("/favorites/toggle", (req, res) => {
-    // Логіка toggle фаворита (оновлює сесію і повертає HTMX-фрагмент, наприклад іконку серця)
-    const camperId = req.body.id;
-    let favorites = req.session.favorites || [];
-    if (favorites.includes(camperId)) {
-        favorites = favorites.filter((id) => id !== camperId);
+    const viewData = {
+        favorites,
+        title: "Favorites",
+        currentPath: req.path,
+    };
+
+    if (req.isHtmx) {
+        // HTMX-запит → тільки вміст
+        res.render("favorites-content", viewData);
     } else {
-        favorites.push(camperId);
+        // Повне завантаження сторінки → з layout і хедером
+        res.render("favorites", viewData);
     }
-    req.session.favorites = favorites;
-    // Поверни оновлений HTML для іконки (наприклад, res.send('<svg>оновлена іконка</svg>'));
 });
 
-app.listen(3000, () => {
-    console.log("Server running on http://localhost:3000");
+// Заглушка для помилок
+app.use((req, res) => {
+    res.status(404).render("error", {
+        message: "Сторінку не знайдено",
+        title: "404",
+    });
+});
+
+// Запуск сервера
+app.listen(PORT, () => {
+    console.log(`Сервер запущено на http://localhost:${PORT}`);
+    console.log("Режим розробки: npm run dev");
 });

@@ -1,0 +1,44 @@
+extends layouts/main
+
+block content
+  .container
+    // Шапка кемпера
+    section.header
+      h1.title= camper.name
+      .meta
+        .rating
+          svg.star-icon
+            // тут іконка зірки
+          span= camper.rating
+          span (#{camper.reviews ? camper.reviews.length : 0} Reviews)
+        .location
+          svg.map-icon
+          span= camper.location
+      p.price €#{camper.price.toFixed(2)}
+
+    // Галерея (проста версія)
+    .gallery
+      each img in camper.gallery || []
+        img(src=img.thumb alt=camper.name)
+
+    p.description= camper.description
+
+    // Вкладки (можна зробити через HTMX пізніше)
+    nav.tabs
+      a(href=`/catalog/${camper.id}/features` class=(currentPath.includes('features') ? 'activeTab' : '')) Features
+      a(href=`/catalog/${camper.id}/reviews` class=(currentPath.includes('reviews') ? 'activeTab' : '')) Reviews
+
+    .layout
+      .content-left
+        block details-content  // сюди будуть вставлятися features або reviews
+
+      aside.booking-sidebar
+        .booking-form-card
+          h3 Book your campervan now
+          p.form-note Stay connected! We are always ready to help you.
+          form.form(action="/book" method="POST")
+            input(type="text" name="name" placeholder="Name*" required)
+            input(type="email" name="email" placeholder="Email*" required)
+            input(type="date" name="bookingDate" required)
+            textarea(name="comment" placeholder="Comment" rows="4")
+            button.send-btn(type="submit") Send

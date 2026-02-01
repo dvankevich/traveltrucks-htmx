@@ -1,0 +1,12 @@
+// views/favorites-content.pug — тільки вміст, без extends
+
+.favorites-container
+  h1 Favorites
+
+  if favorites && favorites.length > 0
+    #vehicle-list
+      include partials/vehicle-list
+  else
+    .no-results
+      h3 Your favorites list is empty 💙
+      p Add some campers from the catalog!

@@ -1,0 +1,89 @@
+/* public/css/header.module.css - Збережи оригінальний CSS, адаптуй якщо потрібно */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 64px;
+  background-color: var(--badges);
+  width: 100%;
+  height: 72px;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--main);
+}
+
+.logo span {
+  color: var(--text);
+}
+
+.nav {
+  display: flex;
+  gap: 32px;
+}
+
+.link {
+  text-decoration: none;
+  color: var(--main);
+  font-weight: 500;
+}
+
+.activeLink {
+  text-decoration: none;
+  color: var(--button);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 20px;
+    height: auto;
+    padding: 15px 20px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nav {
+    gap: 15px;
+  }
+}
+
+/* Додай стилі для themeBtn з оригінального ThemeToggle.module.css */
+.themeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  cursor: pointer;
+
+  border-radius: 12.5rem;
+  border: 1px solid var(--gray-light);
+  background-color: var(--inputs);
+  color: var(--main);
+
+  font-weight: 600;
+  font-family: inherit;
+
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.themeBtn:hover {
+  border-color: var(--button);
+  background-color: var(--badges);
+}
+
+.themeBtn:active {
+  transform: scale(0.95);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+}

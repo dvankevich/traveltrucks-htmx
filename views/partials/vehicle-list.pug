@@ -1,0 +1,8 @@
+if campers && campers.length > 0
+  .list
+    each camper in campers
+      include vehicle-card
+else
+  .no-results
+    h3 No campers found 😢
+    p Try changing your filters

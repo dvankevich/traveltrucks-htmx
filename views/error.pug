@@ -1,0 +1,7 @@
+extends layouts/main
+
+block content
+  .error-page
+    h1= title || 'Error'
+    p= message || 'Something went wrong'
+    a(href="/") Back to home
